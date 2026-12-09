@@ -1,14 +1,21 @@
 # Daydev Studio — PHP & MySQL
 
-Versi PHP sederhana dari halaman publik Daydev Studio. Versi ini memakai PHP native, PDO, dan MySQL tanpa framework atau dependency Composer.
+Versi PHP native sederhana untuk halaman publik dan pengelolaan konten dasar. Menggunakan PDO dan MySQL tanpa framework atau dependency Composer.
 
-## Fitur
+## Fitur publik
 
 - Halaman beranda, tentang, dan kontak.
-- Nama situs dan informasi kontak dibaca dari tabel `site_settings`.
-- Formulir kontak menyimpan pesan ke tabel `contact_messages`.
-- PDO prepared statements, validasi input, output escaping, dan token CSRF sederhana.
-- CSS responsif dan pengalih tema digunakan bersama dari versi HTML statis.
+- Informasi website dibaca dari tabel `site_settings`.
+- Formulir kontak menyimpan pesan ke database.
+
+## Panel admin
+
+- Login admin.
+- Dashboard ringkas.
+- Melihat daftar dan detail pesan kontak.
+- Mengubah status pesan: **Baru**, **Diproses**, atau **Selesai**.
+- Menghapus pesan.
+- Menambah, mengubah, dan menghapus pengaturan website (nama, email, Instagram, dan key lainnya).
 
 ## Kebutuhan
 
@@ -18,46 +25,63 @@ Versi PHP sederhana dari halaman publik Daydev Studio. Versi ini memakai PHP nat
 
 ## Instalasi
 
-1. Buat database dan tabel dengan menjalankan `database/schema.sql` melalui phpMyAdmin atau MySQL CLI.
-2. Atur environment variable koneksi database:
+1. Jalankan `database/schema.sql` melalui phpMyAdmin atau MySQL CLI. Untuk database lama, jalankan migrasi berikut sekali:
 
-   | Variable | Default |
-   | --- | --- |
-   | DB_HOST | 127.0.0.1 |
-   | DB_PORT | 3306 |
-   | DB_NAME | daydev_db |
-   | DB_USER | root |
-   | DB_PASS | (kosong) |
+   ```sql
+   ALTER TABLE contact_messages
+     ADD COLUMN status ENUM('Baru', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Baru';
+   CREATE TABLE admins (
+     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+     name VARCHAR(120) NOT NULL,
+     email VARCHAR(190) NOT NULL UNIQUE,
+     password_hash VARCHAR(255) NOT NULL,
+     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+   ) ENGINE=InnoDB;
+   ```
 
-3. Jalankan dari folder `php-mysql`:
+   Lewati migrasi di atas jika tabel sudah memiliki kolom/tabel tersebut dari schema terbaru.
+2. Atur environment variable koneksi database: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASS`.
+3. Buat akun admin dari folder `php-mysql`:
+
+   ```bash
+   php database/create_admin.php
+   ```
+
+   Masukkan nama, email, dan password (minimal 12 karakter). Password disimpan dalam bentuk hash; script hanya dapat dijalankan lewat CLI.
+4. Jalankan server lokal:
 
    ```bash
    php -S localhost:8000
    ```
 
-4. Buka http://localhost:8000.
+5. Buka `http://localhost:8000/admin/login.php` untuk login admin.
 
 ## Struktur
 
 ```
 php-mysql/
-├── about.php
-├── contact.php
-├── index.php
-├── assets/
-│   ├── site.css
-│   └── site.js
+├── admin/
+│   ├── login.php
+│   ├── logout.php
+│   ├── index.php
+│   ├── admin.css
+│   ├── messages/
+│   └── settings/
 ├── database/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── create_admin.php
 └── includes/
+    ├── admin.php
     ├── bootstrap.php
-    ├── footer.php
-    └── header.php
+    ├── header.php
+    └── footer.php
 ```
 
-## Catatan keamanan
+## Keamanan dan batasan
 
-- Jangan commit kredensial database.
-- Gunakan akun MySQL khusus aplikasi dengan hak akses minimum, bukan akun root, untuk deployment.
-- Nonaktifkan tampilan error PHP di production dan gunakan HTTPS.
-- Pesan formulir saat ini disimpan untuk ditindaklanjuti secara manual; belum ada dashboard/admin atau email otomatis.
+- Semua operasi tulis panel admin memakai POST dan token CSRF.
+- Query memakai prepared statements; output ditampilkan dengan escaping.
+- Login memakai `password_hash()` / `password_verify()` dan regenerasi session ID.
+- Gunakan HTTPS, nonaktifkan error display di production, dan gunakan akun database dengan hak minimum.
+- Batasi akses ke direktori `database/` pada konfigurasi server production; script pembuatan admin tetap memeriksa SAPI CLI.
+- Versi sederhana ini belum memiliki fitur lupa password, pengelolaan banyak role, atau pagination untuk pesan.

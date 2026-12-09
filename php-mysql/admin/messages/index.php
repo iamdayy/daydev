@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__ . '/../../includes/admin.php';
+require_admin();
+$messages = db()->query('SELECT id, name, email, subject, status, created_at FROM contact_messages ORDER BY created_at DESC')->fetchAll();
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesan Kontak</title><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../admin.css"></head><body class="admin-body"><main class="admin-wrap"><h1>Pesan Kontak</h1><nav class="admin-nav"><a href="../index.php">Dashboard</a><a href="../settings/index.php">Pengaturan</a></nav><section class="admin-card"><?php if (!$messages): ?><p>Belum ada pesan.</p><?php else: ?><table class="admin-table"><thead><tr><th>Pengirim</th><th>Subjek</th><th>Status</th><th>Tanggal</th><th></th></tr></thead><tbody><?php foreach ($messages as $item): ?><tr><td><?= e($item['name']) ?><br><small><?= e($item['email']) ?></small></td><td><?= e($item['subject']) ?></td><td><?= e($item['status']) ?></td><td><?= e($item['created_at']) ?></td><td><a href="show.php?id=<?= (int) $item['id'] ?>">Lihat / kelola</a></td></tr><?php endforeach; ?></tbody></table><?php endif; ?></section></main></body></html>

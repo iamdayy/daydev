@@ -1,0 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/admin.php';
+require_admin();
+$total = (int) db()->query('SELECT COUNT(*) FROM contact_messages')->fetchColumn();
+$new = (int) db()->query("SELECT COUNT(*) FROM contact_messages WHERE status = 'Baru'")->fetchColumn();
+$done = (int) db()->query("SELECT COUNT(*) FROM contact_messages WHERE status = 'Selesai'")->fetchColumn();
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard Admin</title><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="admin.css"></head><body class="admin-body"><main class="admin-wrap"><header class="admin-top"><div><a class="brand" href="../index.php"><span class="brand-mark">d</span><span>daydev<span class="brand-dot">.</span></span></a><p>Halo, <?= e($_SESSION['admin_name'] ?? 'Admin') ?>.</p></div><form method="post" action="logout.php"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="button button-small" type="submit">Keluar</button></form></header><nav class="admin-nav"><a href="index.php">Dashboard</a><a href="messages/index.php">Pesan Kontak</a><a href="settings/index.php">Pengaturan Website</a><a href="../index.php">Lihat Website ↗</a></nav><h1>Dashboard</h1><div class="admin-card"><h2><?= $total ?> pesan</h2><p><?= $new ?> pesan baru · <?= $done ?> selesai</p><a class="button" href="messages/index.php">Kelola pesan</a></div><div class="admin-card"><h2>Pengaturan website</h2><p>Ubah nama website, email kontak, dan tautan Instagram.</p><a class="button" href="settings/index.php">Kelola pengaturan</a></div></main></body></html>

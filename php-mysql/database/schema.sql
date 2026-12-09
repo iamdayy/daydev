@@ -15,8 +15,18 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   email VARCHAR(190) NOT NULL,
   subject VARCHAR(180) NOT NULL,
   message TEXT NOT NULL,
+  status ENUM('Baru', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Baru',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_contact_messages_created_at (created_at)
+  INDEX idx_contact_messages_created_at (created_at),
+  INDEX idx_contact_messages_status (status)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admins (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 INSERT INTO site_settings (setting_key, setting_value) VALUES
